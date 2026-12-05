@@ -112,7 +112,7 @@ During enumeration, several security weaknesses were identified which could be c
 | Command Execution Functionality | Critical | The Rick Portal allowed commands to be executed directly on the server. |
 | Sudo Misconfiguration | Critical | The www-data user was allowed to execute commands as root without a password. |
 
-### Analysis
+### Analysis:
 
 Individually, each vulnerability presents a security risk. However, when combined, they enabled a complete compromise of the system. Information disclosure led to credential discovery, which allowed access to the administrative portal. The portal exposed command execution functionality, and a sudo misconfiguration ultimately provided root-level access.
 
