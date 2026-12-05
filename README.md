@@ -100,7 +100,24 @@ Discovered `/assets` and /`robot.txt`.
 
 ---
 
-## 3. Exploitation & Initial Access
+## Vulnerability Analysis
+
+During enumeration, several security weaknesses were identified which could be chained together to compromise the target machine.
+
+| Vulnerability | Severity | Description |
+|--------------|-----------|-------------|
+| Information Disclosure (HTML Comments) | Medium | The website source code exposed a valid username (R1ckRul3s). |
+| Information Disclosure (robots.txt) | Medium | The robots.txt file revealed a string that was later used as a password. |
+| Weak Credential Exposure | High | Valid login credentials were exposed through publicly accessible resources. |
+| Command Execution Functionality | Critical | The Rick Portal allowed commands to be executed directly on the server. |
+| Sudo Misconfiguration | Critical | The www-data user was allowed to execute commands as root without a password. |
+
+### Analysis
+
+Individually, each vulnerability presents a security risk. However, when combined, they enabled a complete compromise of the system. Information disclosure led to credential discovery, which allowed access to the administrative portal. The portal exposed command execution functionality, and a sudo misconfiguration ultimately provided root-level access.
+
+
+## 4. Exploitation & Initial Access
 
 ## Authentication
 
@@ -146,24 +163,33 @@ pwd
 
 ---
 
-## 4. Post-Exploitation & Flag Retrieval
+## 5. Post-Exploitation & Flag Retrieval
 
-### Ingredient #1
-Notice that standard commands like `cat` may be disabled on the portal, so `less` was used to read the file:
+### Ingredient #1 Retrieval
+
+After gaining access to the command execution portal, file enumeration was performed to identify the first ingredient.
+
+### Command
+
 ```bash
 less Sup3rS3cretPickl3Ingred.txt
 ```
-```text
-mr. meeseek hair
-```
+
 **Evidence:** 
 <img width="957" height="386" alt="image png (2)" src="https://github.com/user-attachments/assets/46884bae-baec-4a51-9f18-c58b7f4fcbdd" />
 
 **Findings:** 
+The first ingredient was:
 `mr.meeseek hair`
 
+### Analysis:
+The command execution functionality enabled direct interaction with files stored on the target system. This confirmed that user input submitted through the portal was executed by the underlying operating system.
 
-### Ingredient #2
+### Ingredient #2 Retrieval
+
+### Purpose
+
+User directories were enumerated to identify additional ingredient files.
 
 **Command:**
 
@@ -171,28 +197,49 @@ mr. meeseek hair
 ls /home
 less /home/rick/"second ingredients"
 ```
+### Evidence
+
+<img width="960" height="496" alt="Screenshot 2026-11-21 153034" src="https://github.com/user-attachments/assets/58adc8f3-64e5-41e1-964e-9dfab5ec8416" />
 
 **Findings:**
+
+The second ingredient was:
 `1 jerry tear`
 
+### Analysis:
+
+The ability to browse user directories demonstrated the severity of the command execution vulnerability. Sensitive files belonging to other users were accessible through the portal.
 
 ---
 
-## 5. Privilege Escalation
+## 6. Privilege Escalation
 
 ### Sudo Misconfiguration
+
+### Purpose
+
+Privilege escalation opportunities were investigated after obtaining command execution.
 
 **Command:**
 ```bash
 sudo -l
 ```
+
+### Evidence
+
+<img width="958" height="427" alt="Screenshot 2026-11-21 152425" src="https://github.com/user-attachments/assets/df9a23ac-1058-4b46-a9d9-ceca3d2f3770" />
+
 **Findings:**
 The output revealed that `www.data` can run **ALL** commands as `root` without a password
 
 **Analysis:**
 This is critical **Sudo Misconfiguration**. Allowing a low-privileged web user to execute any command as root without a password is a severe vulnerability. It completely undetermines the operating system's access controls.
 
-### Ingredient #3
+### Ingredient #3 Retrieval
+
+### Purpose
+
+After obtaining root privileges, the root directory was investigated for the final ingredient.
 
 **Command:**
 ```bash
@@ -214,22 +261,21 @@ fleeb juice
   <img width="961" height="431" alt="image png (4)" src="https://github.com/user-attachments/assets/c2b7ce7b-a350-4168-a829-c7a9299a803e" />
 
 **Findings:**
+
+The final ingredient was:
+
 ` fleeb juice`
 
----
+### Analysis
 
-## Final Answers
-
-| Ingredient | Answer |
-| :--- | :--- |
-| **Ingredient #1** | `mr. meeseek hair` |
-| **Ingredient #2** | `1 jerry tear` |
-| **Ingredient #3** | `fleeb juice` |
+Access to the root directory confirmed that full administrative privileges had been obtained. This represents a complete compromise of the target machine.
 
 ---
 
-## Conclusion 
-All three secret ingredients were successfully recovered. This room demonstrated:
-1. **Information Disclosure** (Source code comments and `robots.txt`).
-2. **Remote Code Execution** (Web portal command injection)
-3. **Sudo Misconfigurations** (Passwordless root execution)
+# Conclusion
+
+The Pickle Rick machine was successfully compromised through a chain of vulnerabilities. Information disclosed within the website source code and robots.txt file exposed valid credentials that enabled access to the administrative portal. The portal contained a command execution feature which allowed direct interaction with the operating system.
+
+Further investigation revealed a critical sudo misconfiguration that allowed commands to be executed as root without requiring authentication. This ultimately resulted in complete system compromise and retrieval of all three ingredients required for the challenge.
+
+This lab demonstrates the risks associated with information disclosure, weak credential management, insecure command execution functionality, and improper privilege management. Even seemingly minor security weaknesses can be combined to achieve full administrative access.
