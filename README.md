@@ -2,7 +2,7 @@
 
 * **Name:** Jad Nabil bin Jefri
 * **Student ID:** 52215226019
-* **Class:** L01=B01
+* **Class:** L01-B01
 * **Lab:** 5
 
 ---
@@ -20,11 +20,13 @@ This lab focuses on performing a vulnerability assessment and penetration test a
 ### Nmap Scan
 
 **Command:**
+
 ```bash
 nmap -sC -sV 10.49.147.231
 ```
 
 **Evidence:**
+
 <img width="972" height="317" alt="image" src="https://github.com/user-attachments/assets/a6ba30f8-cdc8-43b0-aad7-e0976322e407" />
 
 
@@ -35,6 +37,7 @@ nmap -sC -sV 10.49.147.231
 * Website title: `"Rick is sup4r cool"`
 
 **Analysis:**
+
 The target exposes an SSH service and a web server. Since no credentials were provided, the web server on port 80 is the primary attack surface.
 
 
@@ -44,15 +47,18 @@ The target exposes an SSH service and a web server. Since no credentials were pr
 
 ### Source Code Analysis
 
-**Procedure:** Accessed the target website at `http://10.49.147.231` and viewed the page source (`Ctrl + U`). 
+**Procedure:** 
+
+Accessed the target website at `http://10.49.147.231` and viewed the page source (`Ctrl + U`). 
 
 **Findings:**
+
 A hidden HTML comment revealing a username:
 ```html
 <!-- Username: R1ckRul3s -->
 ```
 
-* **Evidence:** `Username: R1ckRul3s`
+* **Evidence:** `
   
   <img width="1917" height="662" alt="image" src="https://github.com/user-attachments/assets/fb4bcbe9-b74c-497e-81be-c24eb81fb5d4" />
 
@@ -64,7 +70,9 @@ This represents an **Information Disclosure** vulnerability. Developers often le
 
 ### `robots.txt` Enumeration
 
-**Procedure:** Navigated to `http://10.49.147.231/robots.txt`, which returned a single string:
+**Procedure:** 
+
+Navigated to `http://10.49.147.231/robots.txt`, which returned a single string:
 ```text
 Wubbalubbadubdub
 ```
@@ -73,17 +81,20 @@ Wubbalubbadubdub
 <img width="920" height="127" alt="image" src="https://github.com/user-attachments/assets/6d085620-cfb9-48cf-8da9-9f6f8826b1fd" />
 
 **Findings:** 
+
 The file returned a single string:
 ```text
 wubbalubbadubdub
 ```
 
 **Analysis:**
+
 The `robots.txt` file is intended to instruct search engine crawlers, but it often hides sensitive directories. Here, it leaked a potential password.
 
 ### 3. Directory Enumeration (Gobuster)
 
 **Command:**
+
 ```bash
 gobuster dir -u http://10.49.147.231 -w /usr/share/wordlists/dirb/common.txt
 ```
@@ -93,9 +104,11 @@ gobuster dir -u http://10.49.147.231 -w /usr/share/wordlists/dirb/common.txt
   <img width="777" height="447" alt="image" src="https://github.com/user-attachments/assets/8535d220-f90e-4409-8274-6a53a65dbf06" />
 
 **Findings:**
+
 Discovered `/assets` and /`robots.txt`.
 
 **Analysis:**
+
 > The `/assets` directory contained several files, including `portal.jpg`, providing a clue that a hidden login portal existed.
 
 ---
@@ -112,7 +125,7 @@ During enumeration, several security weaknesses were identified which could be c
 | Command Execution Functionality | Critical | The Rick Portal allowed commands to be executed directly on the server. |
 | Sudo Misconfiguration | Critical | The www-data user was allowed to execute commands as root without a password. |
 
-### Analysis:
+**Analysis:**
 
 Individually, each vulnerability presents a security risk. However, when combined, they enabled a complete compromise of the system. Information disclosure led to credential discovery, which allowed access to the administrative portal. The portal exposed command execution functionality, and a sudo misconfiguration ultimately provided root-level access.
 
@@ -124,6 +137,7 @@ Individually, each vulnerability presents a security risk. However, when combine
 **Procedure:** Accessed the login portal at `http://10.49.147.231/login.php` and authenticated using the discovered credentials:
 
 **Credentials Used:**
+
 * **Username:** `R1ckRul3s`
 * **Password:** `Wubbalubbadubdub`
 
@@ -132,9 +146,11 @@ Individually, each vulnerability presents a security risk. However, when combine
 <img width="957" height="691" alt="image png" src="https://github.com/user-attachments/assets/ffd9b308-8e7d-43de-be85-9087ce6dfb20" />
 
 **Findings:**
+
 Successfully authenticated to the Rick Portal (`portal.php`)
 
 **Analysis:**
+
 By combining the username found in the source code and the password found in `robots.txt`, authenticated was bypassed. This highlights the danger of poor credential management and information leakage.
 
 ---
@@ -142,12 +158,15 @@ By combining the username found in the source code and the password found in `ro
 ## Command Execution & Enumeration
 
 **Evidence:**
+
 <img width="1631" height="436" alt="image" src="https://github.com/user-attachments/assets/a690c525-a703-4835-89ce-4956d1a86ba6" />
 
 **Findings:**
+
 The portal provided a web-based command execution interface. Running basic commands confirmed we were executing commands as the web server user.
 
 ### Verify Current User & Directory
+
 ```bash
 whoami
 ```
@@ -169,25 +188,28 @@ pwd
 
 After gaining access to the command execution portal, file enumeration was performed to identify the first ingredient.
 
-### Command
+**Command:**
 
 ```bash
 less Sup3rS3cretPickl3Ingred.txt
 ```
 
 **Evidence:** 
+
 <img width="957" height="386" alt="image png (2)" src="https://github.com/user-attachments/assets/46884bae-baec-4a51-9f18-c58b7f4fcbdd" />
 
-**Findings:** 
+**Findings:**
+
 The first ingredient was:
 `mr.meeseek hair`
 
-### Analysis:
+**Analysis:**
+
 The command execution functionality enabled direct interaction with files stored on the target system. This confirmed that user input submitted through the portal was executed by the underlying operating system.
 
 ### Ingredient #2 Retrieval
 
-### Purpose
+**Purpose:**
 
 User directories were enumerated to identify additional ingredient files.
 
@@ -197,7 +219,7 @@ User directories were enumerated to identify additional ingredient files.
 ls /home
 less /home/rick/"second ingredients"
 ```
-### Evidence
+**Evidence:**
 
 <img width="960" height="496" alt="Screenshot 2026-11-21 153034" src="https://github.com/user-attachments/assets/58adc8f3-64e5-41e1-964e-9dfab5ec8416" />
 
@@ -206,7 +228,7 @@ less /home/rick/"second ingredients"
 The second ingredient was:
 `1 jerry tear`
 
-### Analysis:
+**Analysis:**
 
 The ability to browse user directories demonstrated the severity of the command execution vulnerability. Sensitive files belonging to other users were accessible through the portal.
 
@@ -216,28 +238,31 @@ The ability to browse user directories demonstrated the severity of the command 
 
 ### Sudo Misconfiguration
 
-### Purpose
+**Purpose:**
 
 Privilege escalation opportunities were investigated after obtaining command execution.
 
 **Command:**
+
 ```bash
 sudo -l
 ```
 
-### Evidence
+**Evidence:**
 
 <img width="958" height="427" alt="Screenshot 2026-11-21 152425" src="https://github.com/user-attachments/assets/df9a23ac-1058-4b46-a9d9-ceca3d2f3770" />
 
 **Findings:**
+
 The output revealed that `www.data` can run **ALL** commands as `root` without a password
 
 **Analysis:**
+
 This is critical **Sudo Misconfiguration**. Allowing a low-privileged web user to execute any command as root without a password is a severe vulnerability. It completely undermines the operating system's access controls.
 
 ### Ingredient #3 Retrieval
 
-### Purpose
+**Purpose:**
 
 After obtaining root privileges, the root directory was investigated for the final ingredient.
 
@@ -257,7 +282,8 @@ sudo less /root/3rd.txt
 ```text
 fleeb juice
 ```
-* **Evidence:** 
+* **Evidence:**
+   
   <img width="961" height="431" alt="image png (4)" src="https://github.com/user-attachments/assets/c2b7ce7b-a350-4168-a829-c7a9299a803e" />
 
 **Findings:**
@@ -266,7 +292,7 @@ The final ingredient was:
 
 ` fleeb juice`
 
-### Analysis
+**Analysis:**
 
 Access to the root directory confirmed that full administrative privileges had been obtained. This represents a complete compromise of the target machine.
 
