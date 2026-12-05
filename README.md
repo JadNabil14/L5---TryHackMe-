@@ -79,7 +79,7 @@ wubbalubbadubdub
 ```
 
 **Analysis:**
-The `robot.txt` file is intended to instruct search engine crawlers, but it often hides sensitive directories. Here, it leaked a potential password.
+The `robots.txt` file is intended to instruct search engine crawlers, but it often hides sensitive directories. Here, it leaked a potential password.
 
 ### 3. Directory Enumeration (Gobuster)
 
@@ -93,7 +93,7 @@ gobuster dir -u http://10.49.147.231 -w /usr/share/wordlists/dirb/common.txt
   <img width="777" height="447" alt="image" src="https://github.com/user-attachments/assets/8535d220-f90e-4409-8274-6a53a65dbf06" />
 
 **Findings:**
-Discovered `/assets` and /`robot.txt`.
+Discovered `/assets` and /`robots.txt`.
 
 **Analysis:**
 > The `/assets` directory contained several files, including `portal.jpg`, providing a clue that a hidden login portal existed.
@@ -135,7 +135,7 @@ Individually, each vulnerability presents a security risk. However, when combine
 Successfully authenticated to the Rick Portal (`portal.php`)
 
 **Analysis:**
-By combining the username found in the source code and the password found in `robot.txt`, authenticated was bypassed. This highlight the danger of poor credential management and information leakage.
+By combining the username found in the source code and the password found in `robots.txt`, authenticated was bypassed. This highlights the danger of poor credential management and information leakage.
 
 ---
 
@@ -233,7 +233,7 @@ sudo -l
 The output revealed that `www.data` can run **ALL** commands as `root` without a password
 
 **Analysis:**
-This is critical **Sudo Misconfiguration**. Allowing a low-privileged web user to execute any command as root without a password is a severe vulnerability. It completely undetermines the operating system's access controls.
+This is critical **Sudo Misconfiguration**. Allowing a low-privileged web user to execute any command as root without a password is a severe vulnerability. It completely undermines the operating system's access controls.
 
 ### Ingredient #3 Retrieval
 
